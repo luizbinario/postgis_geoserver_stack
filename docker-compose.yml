@@ -1,0 +1,62 @@
+version: '3.4'
+services:
+  postgis13:
+    image: postgis/postgis:13-3.1
+    shm_size: 4gb
+    networks:
+      - proxy
+    ports:
+      - 5444:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - "/home/usuario/Dados/tmp/postgresql13:/var/lib/postgresql/data"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+  pgadmin4:
+    image: dpage/pgadmin4:8.12
+    networks:
+      - proxy
+    ports:
+      - 5554:80
+    environment:
+      - SCRIPT_NAME=/pgadmin4
+      - PGADMIN_DEFAULT_EMAIL=luiz.junior@inpe.br
+      - PGADMIN_DEFAULT_PASSWORD=inpe123
+      
+    volumes:
+      - "/home/usuario/Dados/tmp/pgadmin4/data:/var/lib/pgadmin"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+  
+  geoserver:
+    image: docker.osgeo.org/geoserver:2.28.0
+    container_name: geoserver
+    networks:
+      - proxy
+    ports:
+      - 8080:8080
+    environment:
+      - GEOSERVER_DATA_DIR=/opt/geoserver_data
+      - INSTALL_EXTENSIONS=true
+      - STABLE_EXTENSIONS=css-plugin,importer,mbstyle
+    volumes:
+      - "/home/usuario/Dados/tmp/geoserver/data:/opt/geoserver_data"
+    depends_on:
+      - postgis13
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
+
+networks:
+  proxy:
+    external: true
